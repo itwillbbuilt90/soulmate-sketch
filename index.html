@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>60-Second Soulmate Reveal</title>
+<style>
+  :root{
+    --ink:#0E1A12;        /* near-black, warm green-black */
+    --forest:#1E5C3A;     /* deep forest green — primary */
+    --sage:#5E8C6A;       /* muted mid-green — accents */
+    --mist:#EAF1EB;       /* pale green-white — surfaces */
+    --paper:#FBFDFB;      /* off-white background */
+    --gold:#C9A24B;       /* warm gold — single spark accent */
+    --line:#D3E0D6;       /* hairline green-gray */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Georgia','Times New Roman',serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+    overflow-x:hidden;
+  }
+  .card{
+    width:100%;
+    max-width:620px;
+    background:var(--paper);
+    text-align:center;
+  }
+
+  /* progress */
+  .progress-wrap{
+    height:4px;
+    background:var(--line);
+    border-radius:99px;
+    overflow:hidden;
+    margin-bottom:56px;
+    opacity:0;
+    transition:opacity .4s ease;
+  }
+  .progress-wrap.show{opacity:1}
+  .progress-bar{
+    height:100%;
+    width:0%;
+    background:var(--forest);
+    border-radius:99px;
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* screens */
+  .screen{display:none;animation:rise .55s cubic-bezier(.16,1,.3,1)}
+  .screen.active{display:block}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(18px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .eyebrow{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:12px;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--sage);
+    font-weight:600;
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:clamp(30px,6vw,46px);
+    line-height:1.12;
+    font-weight:400;
+    letter-spacing:-.01em;
+    color:var(--ink);
+    margin-bottom:20px;
+  }
+  h1 .accent{color:var(--forest);font-style:italic}
+  .sub{
+    font-size:clamp(15px,2.4vw,18px);
+    line-height:1.55;
+    color:var(--sage);
+    max-width:440px;
+    margin:0 auto 40px;
+  }
+  .qnum{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:12px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:18px;
+  }
+  h2{
+    font-size:clamp(24px,4.6vw,34px);
+    line-height:1.2;
+    font-weight:400;
+    color:var(--ink);
+    margin-bottom:40px;
+    max-width:520px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .options{display:flex;flex-direction:column;gap:14px;max-width:440px;margin:0 auto}
+  .option{
+    font-family:'Georgia',serif;
+    font-size:18px;
+    color:var(--ink);
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:20px 24px;
+    cursor:pointer;
+    transition:all .2s ease;
+    text-align:left;
+    position:relative;
+  }
+  .option:hover,.option:focus-visible{
+    border-color:var(--forest);
+    background:var(--mist);
+    transform:translateY(-2px);
+    outline:none;
+  }
+  .option:active{transform:translateY(0)}
+
+  .btn{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:#fff;
+    background:var(--forest);
+    border:none;
+    border-radius:99px;
+    padding:18px 46px;
+    cursor:pointer;
+    transition:all .25s ease;
+    box-shadow:0 6px 20px rgba(30,92,58,.22);
+  }
+  .btn:hover{background:#17482d;transform:translateY(-2px);box-shadow:0 10px 26px rgba(30,92,58,.3)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+  .footnote{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-size:13px;
+    color:var(--sage);
+    margin-top:26px;
+    letter-spacing:.01em;
+  }
+
+  /* analyzing */
+  .spinner{
+    width:46px;height:46px;
+    border:3px solid var(--line);
+    border-top-color:var(--forest);
+    border-radius:50%;
+    margin:0 auto 30px;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .glyph{
+    font-size:42px;
+    margin-bottom:20px;
+    color:var(--forest);
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .screen{animation:none}
+    .spinner{animation:none}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- LANDING -->
+  <section class="screen active" data-screen="0">
+    <div class="eyebrow">60-Second Soulmate Reveal</div>
+    <h1>What does your <span class="accent">soulmate</span> actually look like?</h1>
+    <p class="sub">Five quick questions. One personal sketch, drawn from the details only you can feel.</p>
+    <button class="btn" onclick="next()">Begin the reveal</button>
+    <p class="footnote">Takes less time than scrolling one more feed.</p>
+  </section>
+
+  <!-- Q1 -->
+  <section class="screen" data-screen="1">
+    <div class="qnum">Question 1 of 5</div>
+    <h2>When you imagine them walking into a room, what do you notice first?</h2>
+    <div class="options">
+      <button class="option" onclick="next()">Their eyes</button>
+      <button class="option" onclick="next()">Their smile</button>
+      <button class="option" onclick="next()">The energy they carry</button>
+      <button class="option" onclick="next()">The way they move</button>
+    </div>
+  </section>
+
+  <!-- Q2 -->
+  <section class="screen" data-screen="2">
+    <div class="qnum">Question 2 of 5</div>
+    <h2>What color or season comes to mind when you picture them?</h2>
+    <div class="options">
+      <button class="option" onclick="next()">Warm gold, like late summer</button>
+      <button class="option" onclick="next()">Deep blue, like a quiet winter night</button>
+      <button class="option" onclick="next()">Soft green, like early spring</button>
+      <button class="option" onclick="next()">Rich red, like autumn</button>
+    </div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="screen" data-screen="3">
+    <div class="qnum">Question 3 of 5</div>
+    <h2>What do you feel most, imagining being near them?</h2>
+    <div class="options">
+      <button class="option" onclick="next()">Calm, like finally exhaling</button>
+      <button class="option" onclick="next()">Excitement, like something's about to begin</button>
+      <button class="option" onclick="next()">Safety, like coming home</button>
+      <button class="option" onclick="next()">Recognition, like you already know them</button>
+    </div>
+  </section>
+
+  <!-- Q4 -->
+  <section class="screen" data-screen="4">
+    <div class="qnum">Question 4 of 5</div>
+    <h2>If you had to guess one feature you'd recognize instantly, what would it be?</h2>
+    <div class="options">
+      <button class="option" onclick="next()">Their eyes</button>
+      <button class="option" onclick="next()">Their laugh</button>
+      <button class="option" onclick="next()">Their hands</button>
+      <button class="option" onclick="next()">The way they look at you</button>
+    </div>
+  </section>
+
+  <!-- Q5 -->
+  <section class="screen" data-screen="5">
+    <div class="qnum">Question 5 of 5</div>
+    <h2>Are you ready to see what they might actually look like?</h2>
+    <div class="options">
+      <button class="option" onclick="next()">Yes, show me</button>
+      <button class="option" onclick="next()">I'm ready</button>
+    </div>
+  </section>
+
+  <!-- ANALYZING -->
+  <section class="screen" data-screen="6">
+    <div class="spinner"></div>
+    <div class="eyebrow">Analyzing your answers</div>
+    <h2 id="analyzeText">Reading the details you shared…</h2>
+  </section>
+
+  <!-- REVEAL -->
+  <section class="screen" data-screen="7">
+    <div class="glyph">✶</div>
+    <div class="eyebrow">Based on your answers</div>
+    <h1>Your sketch is <span class="accent">ready</span>.</h1>
+    <p class="sub">Tina is preparing your personalized soulmate reading based on what you just shared. See the face the details point to.</p>
+    <a class="btn" id="revealBtn" href="#">Reveal my soulmate sketch</a>
+    <p class="footnote">43,000+ readings drawn worldwide.</p>
+  </section>
+
+</div>
+
+<script>
+  // ====== CONFIG ======
+  // Paste your Tina Aldea / ClickBank affiliate link between the quotes:
+  var OFFER_URL = "https://24432fp6i3hg7vbojmd9tb3v9e.hop.clickbank.net";
+  // ====================
+
+  var current = 0;
+  var TOTAL_STEPS = 5; // number of questions, for progress bar
+  var screens = document.querySelectorAll('.screen');
+  var progressWrap = document.getElementById('progressWrap');
+  var progressBar = document.getElementById('progressBar');
+  document.getElementById('revealBtn').setAttribute('href', OFFER_URL);
+
+  function show(i){
+    screens.forEach(function(s){ s.classList.remove('active'); });
+    screens[i].classList.add('active');
+    // progress bar visible only during questions (screens 1..5)
+    if(i >= 1 && i <= 5){
+      progressWrap.classList.add('show');
+      progressBar.style.width = ((i) / TOTAL_STEPS * 100) + '%';
+    } else {
+      progressWrap.classList.remove('show');
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function next(){
+    current++;
+    if(current === 6){
+      // analyzing screen — auto-advance to reveal after a beat
+      show(6);
+      var msgs = ["Reading the details you shared…","Sensing the energy behind your answers…","Bringing the face into focus…"];
+      var el = document.getElementById('analyzeText');
+      var k = 0;
+      var cycle = setInterval(function(){
+        k++;
+        if(k < msgs.length){ el.textContent = msgs[k]; }
+      }, 900);
+      setTimeout(function(){
+        clearInterval(cycle);
+        current = 7;
+        show(7);
+      }, 2900);
+      return;
+    }
+    show(current);
+  }
+</script>
+</body>
+</html>
